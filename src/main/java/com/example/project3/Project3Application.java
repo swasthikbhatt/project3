@@ -3,12 +3,34 @@ package com.example.project3;
 import com.example.amazon.AmazonService;
 import com.example.flipkart.FlipKartService;
 import com.example.flipkart.FlipkartDelivery;
+import com.example.project3.conditions.condition1.DragonService;
+import com.example.project3.conditions.condition1.NotificationAutoConfiguration;
+import com.example.project3.conditions.condition1.NotificationService;
+import com.example.project3.conditions.condition1.UninstallService;
+import com.example.project3.conditions.condition2.JsonAutoConfiguration;
+import jakarta.annotation.Nullable;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 
 @SpringBootApplication(scanBasePackages = "com.example", scanBasePackageClasses = {FlipKartService.class, FlipkartDelivery.class})
+/** Either create a .imports file or use @Import
+ * src/main/resources/
+ * └── META-INF/
+ *     └── spring/
+ *         └── org.springframework.boot.autoconfigure.AutoConfiguration.imports
+ * our base package com.example already covers com.example.project3.conditions, so @Import is not needed to find the class.
+ * Why scanning isn't helping you
+ * Normally scanning would pick up NotificationAutoConfiguration. But Spring Boot has a rule: "If a class is auto-configuration (@AutoConfiguration), skip it during scanning." It is meant to be loaded only through the .imports file.
+ * How Spring can load the class	Your situation
+ * Component scan					Spring Boot skips classes marked @AutoConfiguration
+ * .imports file					Probably missing or wrong, so not loaded
+ */
+@Import({NotificationAutoConfiguration.class, JsonAutoConfiguration.class})
 public class Project3Application
 {
 	public static void main(String[] args)
@@ -40,5 +62,42 @@ public class Project3Application
 	public BikeService createBean()
 	{
 		return new BikeService();
+	}
+
+	/*
+		@Qualifier("swazBean") picks the bean by name. Without it, Spring looks for any StringBuilder bean by type.
+	 */
+	@Bean
+    CommandLineRunner run(NotificationService notificationService, @Nullable UninstallService uninstallService, @Nullable DragonService dragonService, @Nullable @Qualifier("swazBean") StringBuilder swazBean, @Nullable @Qualifier("gsonMessage") String gsonMessage, @Nullable @Qualifier("noGsonMessage") String noGsonMessage)
+	{
+		return args ->
+		{
+			notificationService.send("swasthikbhatt18@gmail.com", "Your order is placed!");
+
+			if(uninstallService == null)
+				System.out.println("uninstallService is null as WhatsappNotificationService bean is not created.");
+			else
+				System.out.println("uninstallService is " + uninstallService.getClass().getName());
+
+			if(dragonService == null)
+				System.out.println("dragonService is null as DragonService bean is not created.");
+			else
+				System.out.println("dragonService is " + dragonService.getClass().getName());
+
+			if(swazBean == null)
+				System.out.println("swazBean is null as SwazService bean is not created.");
+			else
+				System.out.println("swazBean is " + swazBean.toString());
+
+			if (gsonMessage == null)
+				System.out.println("gsonMessage string bean is not created.");
+			else
+				System.out.println(gsonMessage);
+
+			if (noGsonMessage == null)
+				System.out.println("noGsonMessage string bean is not created.");
+			else
+				System.out.println(noGsonMessage);
+		};
 	}
 }
