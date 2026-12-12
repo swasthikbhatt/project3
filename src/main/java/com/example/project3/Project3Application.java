@@ -8,6 +8,8 @@ import com.example.project3.conditions.condition1.NotificationAutoConfiguration;
 import com.example.project3.conditions.condition1.NotificationService;
 import com.example.project3.conditions.condition1.UninstallService;
 import com.example.project3.conditions.condition2.JsonAutoConfiguration;
+import com.example.project3.conditions.condition3.OsAutoConfiguration;
+import com.example.project3.conditions.condition3.OsService;
 import jakarta.annotation.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
@@ -30,7 +32,7 @@ import org.springframework.context.annotation.Import;
  * Component scan					Spring Boot skips classes marked @AutoConfiguration
  * .imports file					Probably missing or wrong, so not loaded
  */
-@Import({NotificationAutoConfiguration.class, JsonAutoConfiguration.class})
+@Import({NotificationAutoConfiguration.class, JsonAutoConfiguration.class, OsAutoConfiguration.class})
 public class Project3Application
 {
 	public static void main(String[] args)
@@ -68,7 +70,7 @@ public class Project3Application
 		@Qualifier("swazBean") picks the bean by name. Without it, Spring looks for any StringBuilder bean by type.
 	 */
 	@Bean
-    CommandLineRunner run(NotificationService notificationService, @Nullable UninstallService uninstallService, @Nullable DragonService dragonService, @Nullable @Qualifier("swazBean") StringBuilder swazBean, @Nullable @Qualifier("gsonMessage") String gsonMessage, @Nullable @Qualifier("noGsonMessage") String noGsonMessage)
+    CommandLineRunner run(NotificationService notificationService, @Nullable UninstallService uninstallService, @Nullable DragonService dragonService, @Nullable @Qualifier("swazBean") StringBuilder swazBean, @Nullable @Qualifier("gsonMessage") String gsonMessage, @Nullable @Qualifier("noGsonMessage") String noGsonMessage, OsService osService)
 	{
 		return args ->
 		{
@@ -98,6 +100,9 @@ public class Project3Application
 				System.out.println("noGsonMessage string bean is not created.");
 			else
 				System.out.println(noGsonMessage);
+
+			osService.info();
+			System.out.println("Bean class: " + osService.getClass().getSimpleName());
 		};
 	}
 }
